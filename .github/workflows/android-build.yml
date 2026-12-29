@@ -53,6 +53,8 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
             echo "Generated temporary CI debug.keystore."
           fi
+          echo "Active signing certificate fingerprints:"
+          keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E 'SHA1:|SHA256:' || true
 
       - name: Prepare Firebase config for CI build
         env:
