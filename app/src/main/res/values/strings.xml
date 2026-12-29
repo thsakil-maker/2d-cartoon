@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Animax AI</string>
+    <string name="nav_director">Director</string>
+    <string name="nav_cinema">Cinema</string>
+    <string name="nav_cast">Cast</string>
+    <string name="nav_library">Export</string>
+    <string name="auth_title">Animax AI</string>
+    <string name="auth_subtitle">Transform any story script into a cinematic 2.5D animated movie with locked characters, dynamic camera work, synced voice &amp; subtitles, and MP4 export.</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_generate_movie">Generate 2.5D Movie</string>
+    <string name="action_generate_frame">Generate Frame</string>
+    <string name="action_generate_portrait">Generate Portrait</string>
+    <string name="action_export_mp4">Export H.264 MP4</string>
+    <string name="action_export_srt">Export Subtitles (.SRT)</string>
+    <string name="action_export_json">Export Script (.JSON)</string>
+    <string name="label_story_script">Story Script</string>
+    <string name="label_movie_title">Movie Title</string>
+    <string name="cd_hero_banner">Animax AI 2.5D animated movie studio stage</string>
+    <string name="cd_auth_backdrop">Cinematic twilight animation poster backdrop</string>
+    <string name="cd_play_pause">Play or pause movie preview</string>
+    <string name="cd_previous_shot">Previous shot</string>
+    <string name="cd_next_shot">Next shot</string>
+    <string name="cd_mute_audio">Toggle audio and voice narration</string>
+    <string name="cd_toggle_subtitles">Toggle subtitles</string>
+    <string name="cd_toggle_loop">Toggle loop playback</string>
+    <string name="cd_add_character_ref">Attach character reference images</string>
+    <string name="cd_add_bg_ref">Attach background reference images</string>
+    <string name="cd_delete_project">Delete movie project</string>
+    <string name="cd_share_export">Share exported file</string>
+</resources>

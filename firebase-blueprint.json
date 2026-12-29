@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "MovieProject": {
+      "title": "MovieProject",
+      "description": "A complete 2.5D animated movie production project containing locked character consistency bibles, environments, scenes, cinematic shots, camera tracks, lighting/weather FX, dialogue, lip-sync cues, SFX, subtitles, and output settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owning creator." },
+        "title": { "type": "string", "description": "Movie title." },
+        "logline": { "type": "string", "description": "One-sentence cinematic logline." },
+        "script": { "type": "string", "description": "Full original story script provided by the user." },
+        "genre": { "type": "string", "description": "Detected genre (e.g., Sci-Fi Noir, Fantasy, Thriller, Comedy, Action)." },
+        "artStyle": { "type": "string", "description": "Selected 2.5D art direction style." },
+        "voiceLanguage": { "type": "string", "description": "Voice-over & subtitle language." },
+        "voiceGender": { "type": "string", "description": "Voice casting preference." },
+        "musicMood": { "type": "string", "description": "Background score direction." },
+        "targetDurationSec": { "type": "integer", "description": "Target movie runtime in seconds." },
+        "resolution": { "type": "string", "enum": ["1080p", "4k"], "description": "Target export resolution preset." },
+        "fps": { "type": "integer", "description": "Target frame rate (24-60)." },
+        "codec": { "type": "string", "description": "Target video codec (H.264)." },
+        "status": { "type": "string", "enum": ["draft", "generating", "ready", "exported"], "description": "Production pipeline state." },
+        "characters": { "type": "array", "description": "Locked character consistency bible entries (max 16)." },
+        "environments": { "type": "array", "description": "Extracted background/environment specs (max 16)." },
+        "scenes": { "type": "array", "description": "Ordered cinematic scenes containing shot breakdowns (max 30)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp set with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last modification timestamp set with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "logline",
+        "script",
+        "genre",
+        "artStyle",
+        "voiceLanguage",
+        "voiceGender",
+        "musicMood",
+        "targetDurationSec",
+        "resolution",
+        "fps",
+        "codec",
+        "status",
+        "characters",
+        "environments",
+        "scenes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExportRecord": {
+      "title": "ExportRecord",
+      "description": "Metadata for a rendered downloadable H.264 MP4 movie export stored on device MediaStore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owning creator." },
+        "projectId": { "type": "string", "description": "Parent MovieProject document ID." },
+        "projectTitle": { "type": "string", "description": "Snapshot title of the exported movie." },
+        "fileName": { "type": "string", "description": "Output MP4 filename." },
+        "mediaStoreUri": { "type": "string", "description": "Device MediaStore content URI or file reference." },
+        "resolution": { "type": "string", "enum": ["1080p", "4k"], "description": "Export resolution preset." },
+        "width": { "type": "integer", "description": "Encoded video width in pixels." },
+        "height": { "type": "integer", "description": "Encoded video height in pixels." },
+        "fps": { "type": "integer", "description": "Encoded frame rate." },
+        "durationSec": { "type": "integer", "description": "Rendered runtime in seconds." },
+        "fileSizeBytes": { "type": "integer", "description": "Rendered MP4 size in bytes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Export timestamp set with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp set with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "projectTitle",
+        "fileName",
+        "mediaStoreUri",
+        "resolution",
+        "width",
+        "height",
+        "fps",
+        "durationSec",
+        "fileSizeBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/MovieProject" },
+      "description": "User-owned 2.5D animated movie projects with locked characters, scenes, and shots."
+    },
+    "/users/{userId}/exports/{exportId}": {
+      "schema": { "$ref": "#/entities/ExportRecord" },
+      "description": "User-owned history of rendered H.264 MP4 movie exports."
+    }
+  }
+}

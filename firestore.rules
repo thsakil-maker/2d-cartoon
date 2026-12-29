@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMovieProject(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.logline is string && data.logline.size() <= 600 &&
+             data.script is string && data.script.size() >= 1 && data.script.size() <= 20000 &&
+             data.genre is string && data.genre.size() <= 60 &&
+             data.artStyle is string && data.artStyle.size() <= 80 &&
+             data.voiceLanguage is string && data.voiceLanguage.size() <= 60 &&
+             data.voiceGender is string && data.voiceGender.size() <= 40 &&
+             data.musicMood is string && data.musicMood.size() <= 80 &&
+             data.targetDurationSec is int && data.targetDurationSec >= 10 && data.targetDurationSec <= 600 &&
+             data.resolution in ['1080p', '4k'] &&
+             data.fps is int && data.fps >= 24 && data.fps <= 60 &&
+             data.codec is string && data.codec.size() >= 1 && data.codec.size() <= 32 &&
+             data.status in ['draft', 'generating', 'ready', 'exported'] &&
+             data.characters is list && data.characters.size() <= 16 && (data.characters.size() == 0 || data.characters[0] is map) &&
+             data.environments is list && data.environments.size() <= 16 && (data.environments.size() == 0 || data.environments[0] is map) &&
+             data.scenes is list && data.scenes.size() <= 30 && (data.scenes.size() == 0 || data.scenes[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExportRecord(data, userId) {
+      return data.userId == userId &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 140 &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180 &&
+             data.mediaStoreUri is string && data.mediaStoreUri.size() <= 500 &&
+             data.resolution in ['1080p', '4k'] &&
+             data.width is int && data.width >= 320 && data.width <= 4096 &&
+             data.height is int && data.height >= 240 && data.height <= 4096 &&
+             data.fps is int && data.fps >= 24 && data.fps <= 60 &&
+             data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 600 &&
+             data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 2147483647 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'logline', 'script', 'genre', 'artStyle',
+                         'voiceLanguage', 'voiceGender', 'musicMood', 'targetDurationSec',
+                         'resolution', 'fps', 'codec', 'status', 'characters',
+                         'environments', 'scenes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'logline', 'script', 'genre', 'artStyle',
+                         'voiceLanguage', 'voiceGender', 'musicMood', 'targetDurationSec',
+                         'resolution', 'fps', 'codec', 'status', 'characters',
+                         'environments', 'scenes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMovieProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidMovieProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'logline', 'script', 'genre', 'artStyle',
+                         'voiceLanguage', 'voiceGender', 'musicMood', 'targetDurationSec',
+                         'resolution', 'fps', 'codec', 'status', 'characters',
+                         'environments', 'scenes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+
+    match /users/{userId}/exports/{exportId} {
+      allow get: if isOwner(userId) && isValidId(exportId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(exportId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'projectId', 'projectTitle', 'fileName', 'mediaStoreUri',
+                         'resolution', 'width', 'height', 'fps', 'durationSec',
+                         'fileSizeBytes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'projectId', 'projectTitle', 'fileName', 'mediaStoreUri',
+                         'resolution', 'width', 'height', 'fps', 'durationSec',
+                         'fileSizeBytes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidExportRecord(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(exportId) &&
+                       isValidExportRecord(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().projectId == existing().projectId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'projectTitle', 'fileName', 'mediaStoreUri', 'resolution',
+                         'width', 'height', 'fps', 'durationSec', 'fileSizeBytes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(exportId);
+    }
+  }
+}

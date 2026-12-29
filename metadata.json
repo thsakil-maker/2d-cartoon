@@ -1,0 +1,6 @@
+{
+  "name": "Animax AI",
+  "description": "AI-powered 2.5D animated movie studio that turns story scripts into consistent character bibles, cinematic shots, synced voice & subtitles, parallax 2.5D previews, and downloadable MP4 exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
