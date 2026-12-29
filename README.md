@@ -31,6 +31,12 @@ An Android studio app built with **Kotlin** and **Jetpack Compose** that transfo
    firebase emulators:exec --only firestore --project demo-no-project "node --test firestore.test.js"
    ```
 
+## GitHub Actions (Build APK)
+
+A ready-to-use workflow is included at `.github/workflows/android-build.yml`. Every push to `main` (or manual **Run workflow** trigger from the **Actions** tab) builds the debug APK and uploads it as the downloadable `AnimaxAI-debug-apk` artifact.
+
+- Optional: add a `DEBUG_KEYSTORE_BASE64` repository secret so the CI-built APK uses the same signing certificate SHA-1/SHA-256 registered for Google Sign-In in Firebase.
+
 ## License
 
 Add your preferred license file (e.g., MIT) before public distribution.
